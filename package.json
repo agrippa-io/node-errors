@@ -53,7 +53,8 @@
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run build",
-    "docs:typedoc": "typedoc"
+    "docs:typedoc": "typedoc",
+    "ci:local": "npx --no-install eslint . --max-warnings=0 && npm run typecheck && npx --no-install vitest run --coverage && npm run build"
   },
   "devDependencies": {
     "@stylistic/eslint-plugin": "^2.12.0",
