@@ -52,7 +52,8 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "ci:local": "npx --no-install eslint . --max-warnings=0 && npm run typecheck && npx --no-install vitest run --coverage && npm run build"
   },
   "peerDependencies": {},
   "devDependencies": {
