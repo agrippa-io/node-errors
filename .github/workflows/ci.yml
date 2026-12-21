@@ -5,6 +5,8 @@ name: ci
 
 on:
   pull_request:
+    paths-ignore:
+      - '**/*.md'
     branches: [develop, 'release/**', main]
 
 concurrency:
@@ -13,6 +15,7 @@ concurrency:
 
 jobs:
   lint:
+    if: ${{ !(vars.CI_MODE == 'local' && github.event_name == 'pull_request') }}
     uses: agrippa-io/github-actions/.github/workflows/npm-lint.yml@v1
     with:
       npm-scope: '@agrippa-io'
@@ -21,6 +24,7 @@ jobs:
       npm-token: ${{ secrets.NPM_TOKEN }}
 
   typecheck:
+    if: ${{ !(vars.CI_MODE == 'local' && github.event_name == 'pull_request') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,6 +35,7 @@ jobs:
       - run: npm run typecheck
 
   test:
+    if: ${{ !(vars.CI_MODE == 'local' && github.event_name == 'pull_request') }}
     uses: agrippa-io/github-actions/.github/workflows/npm-test.yml@v1
     with:
       npm-scope: '@agrippa-io'
@@ -39,6 +44,7 @@ jobs:
       npm-token: ${{ secrets.NPM_TOKEN }}
 
   build:
+    if: ${{ !(vars.CI_MODE == 'local' && github.event_name == 'pull_request') }}
     needs: [lint, typecheck, test]
     uses: agrippa-io/github-actions/.github/workflows/npm-build.yml@v1
     with:
@@ -48,11 +54,12 @@ jobs:
       npm-token: ${{ secrets.NPM_TOKEN }}
 
   gitleaks:
+    if: ${{ !(vars.CI_MODE == 'local' && github.event_name == 'pull_request') }}
     uses: agrippa-io/github-actions/.github/workflows/gitleaks.yml@v1.9.1
 
   ci-ok:
-    name: ci-ok
-    if: always()
+    name: ${{ (vars.CI_MODE == 'local' && github.event_name == 'pull_request') && 'ci-cloud-skipped' || 'ci-ok' }}
+    if: ${{ !(vars.CI_MODE == 'local' && github.event_name == 'pull_request') && (always()) }}
     needs: [lint, typecheck, test, build, gitleaks]
     runs-on: ubuntu-latest
     steps:
@@ -66,6 +73,7 @@ jobs:
   # Publish the TypeDoc JSON to the docs platform (docs-platform-0 14.1): the pull-request dry run;
   # merges publish from release.yml. Runs after the ci-ok gate; not part of it.
   publish-docs:
+    if: ${{ !(vars.CI_MODE == 'local' && github.event_name == 'pull_request') }}
     needs: ci-ok
     uses: agrippa-io/github-actions/.github/workflows/publish-docs.yml@v1.13.0
     with:
