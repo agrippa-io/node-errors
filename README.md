@@ -123,7 +123,7 @@ its examples. Add a subpath to `exports` and to `typedoc.json` together.
 
 The shared [`publish-docs` workflow](https://github.com/agrippa-io/github-actions/blob/main/docs/README.md#reusable-workflow-publish-docsyml) (github-actions `v1.13.0`) does the publishing:
 
-- **Pull requests:** job `publish-docs` in `.github/workflows/ci.yml`, after `ci-ok`,
+- **Pull requests:** job `publish-docs` in `.github/workflows/verify.yml`, after `ci-ok`,
   builds the TypeDoc JSON (`npm run docs:typedoc`) and dry-runs the publish: the request is validated, nothing is sent.
 - **Pushes to `develop`, `release/**` and `main`:** job `publish-docs` in `.github/workflows/release.yml`, after
   its `build` job (lint + test), PUTs the version to `<DOCS_API_URL>/sources/node-errors/versions/<version>`, where
