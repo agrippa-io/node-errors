@@ -1,4 +1,4 @@
-name: ci
+name: verify
 
 # PR gates for a private @agrippa-io library (github-actions archetype 1).
 # Every job feeds `ci-ok`, the single check the org ruleset requires.
