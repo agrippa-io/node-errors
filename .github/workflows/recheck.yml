@@ -1,0 +1,23 @@
+name: recheck
+
+# Random re-check of a local `ci-ok` (ci-cost-1 5.2, D6): a caller of the shared recheck-ci.yml,
+# which reads vars.CI_RECHECK_RATE itself and does nothing while it is unset.
+# A red re-check is reported through agrippa-stack's ci-red.yml.
+
+on:
+  push:
+    branches: [develop, main]
+    paths-ignore:
+      - '**/*.md'
+
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: read
+
+jobs:
+  recheck:
+    uses: agrippa-io/github-actions/.github/workflows/recheck-ci.yml@v1
+    secrets:
+      npm-token: ${{ secrets.NPM_TOKEN }}
+      sweep-token: ${{ secrets.SWEEP_TOKEN }}
