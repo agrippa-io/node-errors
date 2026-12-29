@@ -1,5 +1,7 @@
 # @agrippa-io/node-errors
 
+## Overview
+
 HTTP error classes for `@agrippa-io` node services: `HttpError` and the 4xx/5xx
 subclasses every service used to declare for itself, plus **error catalogs**
 (`defineErrorCatalog`): each error's stable code, status, meaning and

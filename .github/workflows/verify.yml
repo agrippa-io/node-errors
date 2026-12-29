@@ -1,12 +1,15 @@
 name: verify
 
-# PR gates for a private @agrippa-io library (github-actions archetype 1).
-# Every job feeds `ci-ok`, the single check the org ruleset requires.
+# PR gates of a private @agrippa-io library: a caller of the shared library-ci.yml
+# (project-templates-1 D6). It holds lint, typecheck, test, build, gitleaks, the `ci-ok`
+# gate and the publish-docs dry run, and reads CI_MODE and RUNNER itself.
+# The release workflows (release.yml, release-stage.yml) stay in this repo.
 
 on:
-  # The nightly sweep (ci-cost-1 5.1, agrippa-stack ci-sweep.yml) starts this on develop.
+  # The nightly sweep (ci-cost-1 5.1, agrippa-stack ci-sweep.yml) starts this.
   workflow_dispatch:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths-ignore:
       - '**/*.md'
     branches: [develop, 'release/**', main]
@@ -16,77 +19,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  lint:
-    if: ${{ !(vars.CI_MODE == 'local' && github.event_name == 'pull_request') }}
-    uses: agrippa-io/github-actions/.github/workflows/npm-lint.yml@v1
+  ci:
+    if: ${{ github.event.pull_request.draft != true }}
+    uses: agrippa-io/github-actions/.github/workflows/library-ci.yml@v1
     with:
-      npm-scope: '@agrippa-io'
-      lint-paths: '.'
-    secrets:
-      npm-token: ${{ secrets.NPM_TOKEN }}
-
-  typecheck:
-    if: ${{ !(vars.CI_MODE == 'local' && github.event_name == 'pull_request') }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: agrippa-io/github-actions/npm/actions/setup-node-project@v1
-        with:
-          npm-scope: '@agrippa-io'
-          npm-token: ${{ secrets.NPM_TOKEN }}
-      - run: npm run typecheck
-
-  test:
-    if: ${{ !(vars.CI_MODE == 'local' && github.event_name == 'pull_request') }}
-    uses: agrippa-io/github-actions/.github/workflows/npm-test.yml@v1
-    with:
-      npm-scope: '@agrippa-io'
-      test-command: 'vitest run --coverage'
-    secrets:
-      npm-token: ${{ secrets.NPM_TOKEN }}
-
-  build:
-    if: ${{ !(vars.CI_MODE == 'local' && github.event_name == 'pull_request') }}
-    needs: [lint, typecheck, test]
-    uses: agrippa-io/github-actions/.github/workflows/npm-build.yml@v1
-    with:
-      npm-scope: '@agrippa-io'
-      upload-artifact: false
-    secrets:
-      npm-token: ${{ secrets.NPM_TOKEN }}
-
-  gitleaks:
-    if: ${{ !(vars.CI_MODE == 'local' && github.event_name == 'pull_request') }}
-    uses: agrippa-io/github-actions/.github/workflows/gitleaks.yml@v1.9.1
-
-  ci-ok:
-    name: ${{ (vars.CI_MODE == 'local' && github.event_name == 'pull_request') && 'ci-cloud-skipped' || 'ci-ok' }}
-    if: ${{ !(vars.CI_MODE == 'local' && github.event_name == 'pull_request') && (always()) }}
-    needs: [lint, typecheck, test, build, gitleaks]
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          [ "${{ needs.lint.result }}" = "success" ] \
-            && [ "${{ needs.typecheck.result }}" = "success" ] \
-            && [ "${{ needs.test.result }}" = "success" ] \
-            && [ "${{ needs.build.result }}" = "success" ] \
-            && [ "${{ needs.gitleaks.result }}" = "success" ]
-
-  # Publish the TypeDoc JSON to the docs platform (docs-platform-0 14.1): the pull-request dry run;
-  # merges publish from release.yml. Runs after the ci-ok gate; not part of it.
-  publish-docs:
-    if: ${{ !(vars.CI_MODE == 'local' && github.event_name == 'pull_request') }}
-    needs: ci-ok
-    uses: agrippa-io/github-actions/.github/workflows/publish-docs.yml@v1.13.0
-    with:
-      kind: library
-      build-command: npm run docs:typedoc
-      format: typedoc
-      spec-path: docs/typedoc.json
       name: '@agrippa-io/node-errors'
-      # ci.yml runs on pull requests only, so this is the PR dry run; the
-      # merge-time publish is the publish-docs job in release.yml.
-      dry-run: ${{ github.event_name != 'push' && 'true' || 'auto' }}
+      # `npm run build` already runs agrippa-check-exports.
+      exports-script: ''
     secrets:
       npm-token: ${{ secrets.NPM_TOKEN }}
       docs-client-secret: ${{ secrets.DOCS_PUBLISH_CLIENT_SECRET }}
