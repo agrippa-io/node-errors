@@ -8,5 +8,14 @@
     "description": "HTTP error classes and the error catalog (defineErrorCatalog) for @agrippa-io services. Zero dependencies."
   },
   "features": [],
-  "unmanaged": []
+  "unmanaged": [
+    {
+      "file": ".github/workflows/release.yml",
+      "reason": "own CI/release pipeline that predates the shared library-ci and publish-docs callers (node-errors and node-agent-tools adopted them in project-templates-1 9.6); moving the rest is a follow-up that needs each library's inputs checked"
+    },
+    {
+      "file": ".github/workflows/scorecard.yml",
+      "reason": "the scorecard caller reaches each repo with the repo-scorecard-1 rollout; the template carries it ahead of that"
+    }
+  ]
 }
